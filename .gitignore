@@ -1,0 +1,29 @@
+# Build & packaging outputs
+build/
+dist/
+runtime_prebuilt/
+*.app/
+*.dmg
+*.o
+*.a
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# User-supplied proprietary game files & generated disassembly/C outputs (NEVER commit)
+Game Files/
+AppData/
+CommonAppData/
+analysis/
+discovered.txt
+chunk_*.c
+*.exe
+*.dll
+*.ogg
+*.png
+!wizard/Resources/*.png
+*.jpg
+*.bin
+*.dat
+logfile.txt

@@ -1,0 +1,96 @@
+# Diner Dash 2: Restaurant Rescue (2006) — recomp-kit configuration
+# Dual-PE static recompilation: dinerdash2.exe (0x00400000) + pflib.dll (0x10000000)
+
+[game]
+id = "dinerdash2"
+name = "Diner Dash 2: Restaurant Rescue"
+app_name = "DinerDash2Recomp"
+bundle_id = "cl.eurocondes.dinerdash2.arm64recomp"
+executable = "dinerdash2.exe"
+sha256 = "a4bd1d7f60515f918cb78f33cd4ad834247d54480efeee01383bad133da891af"
+image_base = 0x00400000
+entry_point = 0x00444168
+heap_base = 0x01000000
+guest_size = 0x11000000
+guest_root = 'C:\DinerDash2'
+developer_exe = "Game Files/dinerdash2.exe"
+windows_version = "5.1"
+
+[modules.aux.pflib]
+name = "pflib.dll"
+path = "Game Files/pflib.dll"
+sha256 = "a35ef09b1bbcf6e3ede884bc18fdb89bf65c27dd5ec15931680158e202017d30"
+base = 0x10000000
+size = 0x0010a000
+listings = "analysis/pflib.dll"
+function_alignment = 16
+entry_points = [
+    0x1009f5c6, # _DllMainCRTStartup
+    0x1003e780, # PlayFirstExec(HINSTANCE, HINSTANCE, char*, int, void(*)(TPlatform*, const char*), bool)
+    0x1000e540, # PfSetLegacyLineSpacing()
+    0x10018ca0, # str::str()
+    0x10018cb0, # str::str(const char*)
+    0x10018d50, # str::str(const str&)
+    0x10018d70, # str::length() const
+    0x10018d90, # str::c_str() const
+    0x100190e0, # str::~str()
+    0x1003b9e0, # TPlatform::GetStringTable()
+    0x1001a590, # TStringTable::GetString(str, str, str, str, str, str)
+    0x1003aab0, # TPlatform::SetWindowTitle(const char*)
+    0x1003bb10, # TPlatform::GetWindowManager()
+    0x100231d0, # TWindowManager::AddWindowType(str, int)
+    0x10009cc0, # TEncrypt::TEncrypt(str)
+    0x10009e90, # TEncrypt::DecryptStr(str)
+    0x10009fc0, # TEncrypt::~TEncrypt()
+]
+
+[translate]
+function_alignment = 16
+listings = "analysis/dinerdash2.exe"
+globals = "globals.toml"
+animation_counter = 0x0045cc08
+volatile_reads = []
+entry_points = [
+    0x00444168, # _WinMainCRTStartup
+    0x004244e0, # WinMain
+    0x00423d90, # PlayFirstMain(TPlatform*, const char*) callback passed to PlayFirstExec
+    0x0041b050, # TGame::UpdateGame()
+    0x00417a60, # TGame::AdvanceGameState(float)
+    0x00413bc0, # TFlo::Update(float, ...)
+    0x0041adf0, # TGame::SetupLevel()
+    0x00417040, # TGame::AdjustQueue()
+    0x00417240, # TGame::EnterLevelOver()
+    0x004170c0, # TGame::EnterGameOver()
+    0x004238f0, # TLevelOver::AnimTaskStep
+    0x00445c46, # Runtime-discovered CRT helper
+]
+
+[mods]
+builtin = "none"
+
+[hooks]
+frame_clock_begin = 0x0041b050
+frame_clock_wait = 0x0041c1b8
+frame_clock_wait_clamp = 0x0041c1c1
+frame_clock_clamp_deadline = 0x0045cc10
+frame_clock_wait_deadline = 0x0045cc14
+cursor_surface_ptrs = [0x0045cc20, 0x0045cc24]
+mouse_vtable = 0x00451988
+mouse_device_ptr = 0x0045cc30
+mouse_device_right = 0x0045cc34
+camera = 0x0045cc40
+
+[controls]
+default_layout = "hidden"
+pad = "mapped"
+
+[setup]
+required_dirs = ["assets"]
+
+[bundle]
+exclude = [
+    "Diner Dash 2 Restaurant Rescue_setup.exe",
+    "GDF.dll",
+    "EULA.txt",
+    "readme.htm",
+]

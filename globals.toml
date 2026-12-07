@@ -1,0 +1,97 @@
+# Diner Dash 2: Restaurant Rescue — Curated Globals & Verified Entry Points (dinerdash2.exe)
+# Used by recomp-kit's gen_game_config.py and translate.py.
+
+[globals.settings_instance]
+addr = 0x0045cc08
+size = 4
+
+[globals.encrypt_key_ptr]
+addr = 0x0045a27c
+size = 4
+
+[globals.encrypt_key_str]
+addr = 0x004535e8
+size = 60
+
+[globals.simulation_turn]
+addr = 0x0045cc10
+size = 4
+
+[globals.command_frame]
+addr = 0x0045cc14
+size = 4
+
+[entries]
+WinMainCRTStartup               = 0x00444168
+WinMain                         = 0x004244e0
+PlayFirstMain                   = 0x00423d90
+TGame_UpdateGame                = 0x0041b050
+TGame_AdvanceGameState          = 0x00417a60
+TFlo_Update                     = 0x00413bc0
+TGame_AdjustQueue               = 0x00417040
+TGame_EnterGameOver             = 0x004170c0
+TGame_EnterLevelOver            = 0x00417240
+TGame_LoseStar                  = 0x00414e80
+TGame_SetupStars                = 0x00414d10
+TGame_SetupLevel                = 0x0041adf0
+TGame_DoLevelIntro              = 0x00416d00
+TGame_StartWave                 = 0x00417720
+TGame_BuildStationList          = 0x0041a8d0
+TGame_ClassId                   = 0x00418ca0
+TGameUILayer_ClassId            = 0x00415fc0
+TGameTimer_ClassId              = 0x00417a50
+TCoinJar_ClassId                = 0x004072c0
+TRestaurantWindow_ClassId       = 0x0042e1d0
+TScreenFade_ClassId             = 0x00431160
+TFlo_SetupUpperAnim             = 0x004123a0
+TFlo_ValidStation               = 0x00412a50
+TFlo_UpdateShadow               = 0x00412d00
+TFlo_DropItem                   = 0x00412c30
+TFlo_CarryingItem               = 0x00411f10
+TPathfinder_Update              = 0x0042ab80
+TPathfinder_GetDestPoint        = 0x0042a380
+TPathfinder_AppendPath          = 0x0042add0
+TPathfinder_AppendPoint         = 0x0042ae40
+TPathfinder_Start               = 0x0042b4f0
+TPathfinder_RemoveLastPoint     = 0x0042a560
+TAnimation_Play                 = 0x0043ac00
+TAnimation_IsPlaying            = 0x0043b530
+TLevelLayout_HasDrinkStation    = 0x00420820
+TLevelLayout_HasDessertStation  = 0x00420840
+TLevelLayout_HasMopStation      = 0x00420860
+TLevelLayout_HasHighChairStation= 0x00420880
+TLevelLayout_HasPhoneStation    = 0x004208a0
+TLevelLayout_HasPodiumStation   = 0x004208c0
+TLevelLayout_HasSnackStation    = 0x004208e0
+TLevelLayout_HasBench           = 0x00420900
+TLevelManager_GetCurrentGoal    = 0x004220d0
+TLevelManager_GoalReached       = 0x00422210
+TLevelManager_TableUpgradeAvail = 0x00422300
+TLevelManager_IsClosed          = 0x00422420
+TLevelManager_AdvanceLevel      = 0x00422440
+TLevelManager_RestartLevel      = 0x004224c0
+TLevelManager_UpdateQueue       = 0x00422ad0
+TBusBoy_Update                  = 0x00403340
+TEntertainer_Update             = 0x00411a30
+THostess_Update                 = 0x0041fd90
+TDrinkServer_Update             = 0x0040cbd0
+TFoodStation_Update             = 0x00414500
+TEatingStation_Update           = 0x0040f230
+TEatingStation_NeedsHighChair   = 0x0040eb80
+TRestaurant_Update              = 0x0042e300
+TDrinkStation_Update            = 0x0040d240
+TDessertStation_Update          = 0x0040bbb0
+TSnackStation_Update            = 0x00435ba0
+THighChairStation_Update        = 0x0041d190
+TMopStation_Update              = 0x00426340
+TPhoneStation_Update            = 0x0042bf50
+TTicketStation_Update           = 0x004363e0
+TDishCart_Update                = 0x0040bd10
+TPodium_Update                  = 0x0042d0e0
+TChef_Update                    = 0x00404c70
+TParty_Update                   = 0x00429910
+TScoreManager_Update            = 0x00430c20
+TCoinJar_Update                 = 0x00406e90
+TSettings_GetInstance           = 0x00431440
+TSettings_Init                  = 0x00432ca0
+TTutorial_AdvanceState          = 0x00436950

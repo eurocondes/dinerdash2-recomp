@@ -1,0 +1,3 @@
+[submodule "recomp-kit"]
+	path = recomp-kit
+	url = https://github.com/eurocondes/recomp-kit.git
