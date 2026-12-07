@@ -55,6 +55,13 @@ Powered by our PlayFirst-specialized fork of `recomp-kit`: [`eurocondes/recomp-k
 4. Wait ~20 seconds while the Wizard validates SHA-256 checksums, translates both PE binaries to C, applies the 6 audio patches, compiles for ARM64, and outputs a self-contained **`Diner Dash 2.app`**.
 5. Click **Launch Diner Dash 2** and play!
 
+### Supported Original Game Binaries (SHA-256)
+
+| File | Expected SHA-256 |
+|---|---|
+| `dinerdash2.exe` | `a4bd1d7f60515f918cb78f33cd4ad834247d54480efeee01383bad133da891af` |
+| `pflib.dll` | `a35ef09b1bbcf6e3ede884bc18fdb89bf65c27dd5ec15931680158e202017d30` |
+
 ---
 
 ## Build From Source (Developers)

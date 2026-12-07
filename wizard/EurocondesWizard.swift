@@ -476,7 +476,19 @@ struct WizardView: View {
 
     private var footerView: some View {
         VStack(spacing: 2) {
-            Text("Proudly made by Eurocondes - GitHub - 2026")
+            HStack(spacing: 0) {
+                Text("Proudly made by Eurocondes - ")
+                Button(action: {
+                    if let url = URL(string: "https://github.com/eurocondes") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }) {
+                    Text("GitHub").underline()
+                }
+                .buttonStyle(.plain)
+                .help("https://github.com/eurocondes")
+                Text(" - 2026")
+            }
             Text("No original game code or assets by PlayFirst, Inc. are included.")
             Button(action: { model.showLicense = true }) {
                 Text("Distributed under Revista Gentes License Agreement")
