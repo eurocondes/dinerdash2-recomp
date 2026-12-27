@@ -117,4 +117,3 @@ dinerdash2-recomp/
 - **Recompilation Framework**: [`veritr1x/recomp-kit`](https://github.com/veritr1x/recomp-kit) (upstream MIT + `NOTICE`), extended in [`eurocondes/recomp-kit`](https://github.com/eurocondes/recomp-kit).
 - **Original Game**: *Diner Dash 2: Restaurant Rescue* © PlayFirst, Inc. All rights reserved. This project is an independent clean-room runtime compatibility effort and is not affiliated with or endorsed by PlayFirst, Inc.
 - **License**: Distributed under the **Revista Gentes License Agreement** — see [`LICENSE.md`](LICENSE.md).
-- **Recomp Buddy** featured us! Under the code decompbuddy-e55c6d8a0c73f0e6
