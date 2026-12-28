@@ -157,7 +157,22 @@ final class WizardModel: ObservableObject {
             let pipe = Pipe()
             proc.standardOutput = pipe
             proc.standardError = pipe
+            var env = ProcessInfo.processInfo.environment
+            env["PYTHONUNBUFFERED"] = "1"
+            proc.environment = env
 
+            do {
+                try proc.run()
+            } catch {
+                let errMsg = "Failed to launch Python compiler: \(error.localizedDescription)"
+                Task { @MainActor in
+                    self.logLines.append(errMsg)
+                    self.phase = .failure(message: errMsg)
+                }
+                return
+            }
+
+            try? pipe.fileHandleForWriting.close()
             let handle = pipe.fileHandleForReading
             var buffer = Data()
             var lastErrorLine: String = ""

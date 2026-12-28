@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WIZARD_SRC = ROOT / "wizard/EurocondesWizard.swift"
 LOGO_SRC = ROOT / "wizard/Resources/eurocondes_logo.png"
 DIST_DIR = ROOT / "dist"
-DMG_NAME = "Eurocondes-DD2-Runtime-Wizard-v1.0-arm64.dmg"
+DMG_NAME = "Eurocondes-DD2-Runtime-Wizard-v1.0.1-arm64.dmg"
 
 
 def build_dmg(skip_prebuild: bool = False) -> Path:
@@ -75,9 +75,9 @@ def build_dmg(skip_prebuild: bool = False) -> Path:
         '    <key>CFBundlePackageType</key>\n'
         '    <string>APPL</string>\n'
         '    <key>CFBundleShortVersionString</key>\n'
-        '    <string>1.0.0</string>\n'
+        '    <string>1.0.1</string>\n'
         '    <key>CFBundleVersion</key>\n'
-        '    <string>1</string>\n'
+        '    <string>2</string>\n'
         '    <key>NSHighResolutionCapable</key>\n'
         '    <true/>\n'
         '</dict>\n'
