@@ -48,7 +48,7 @@ Powered by our PlayFirst-specialized fork of `recomp-kit`: [`eurocondes/recomp-k
 
 ## Quick Start (Eurocondes Runtime Wizard `.dmg`)
 
-1. Download **`Eurocondes-DD2-Runtime-Wizard-v1.0.4-arm64.dmg`** from [**GitHub Releases**](https://github.com/eurocondes/dinerdash2-recomp/releases).
+1. Download **`Eurocondes-DD2-Runtime-Wizard-v1.0.5-arm64.dmg`** from [**GitHub Releases**](https://github.com/eurocondes/dinerdash2-recomp/releases).
 2. Open the `.dmg` and drag **Eurocondes Runtime Wizard** to **Applications** (or launch it directly).
    > *If macOS prompts for Xcode Command Line Tools (`clang`), click **Install Developer Tools** inside the Wizard.*
 3. Drag or browse to your legally owned Windows installation folder of **Diner Dash 2: Restaurant Rescue** (containing `DinerDash2.exe`, `pflib.dll`, and `assets/`).

@@ -522,7 +522,7 @@ struct WizardView: View {
                 }
                 .buttonStyle(.plain)
                 .help("https://github.com/eurocondes")
-                Text(" - 2026 (v1.0.4)")
+                Text(" - 2026 (v1.0.5)")
             }
             Text("No original game code or assets by PlayFirst, Inc. are included.")
             Button(action: { model.showLicense = true }) {

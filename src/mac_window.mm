@@ -343,6 +343,13 @@ void mac_window_pump(bool is_static_draw) {
                     send_appkit_event(ev);
                 break;
             }
+            case NSEventTypeFlagsChanged: {
+                NSEventModifierFlags flags = [ev modifierFlags];
+                host_set_key_state(0x10 /* VK_SHIFT */, (flags & NSEventModifierFlagShift) != 0);
+                host_set_key_state(0x11 /* VK_CONTROL */, (flags & NSEventModifierFlagControl) != 0);
+                host_set_key_state(0x12 /* VK_MENU */, (flags & NSEventModifierFlagOption) != 0);
+                break;
+            }
             case NSEventTypeKeyDown: {
                 flush_pending_move();
                 if ([ev modifierFlags] & NSEventModifierFlagCommand) {
@@ -352,18 +359,31 @@ void mac_window_pump(bool is_static_draw) {
                 NSString *chars = [ev characters];
                 if ([chars length] > 0) {
                     unichar ch = [chars characterAtIndex:0];
+                    // u_TranslateMessage synthesizes WM_CHAR from WM_KEYDOWN for
+                    // VK_BACK (0x08), VK_RETURN (0x0d), VK_ESCAPE (0x1b), VK_SPACE (0x20),
+                    // '0'-'9' (0x30-0x39), and 'A'-'Z' (0x41-0x5a). Posting WM_CHAR manually
+                    // for those keys caused duplicate characters ("mmiiaauucciittoo").
                     if (ch == 0x7f || ch == 0x08) {
+                        host_set_key_state(0x08, true);
                         host_post_key_message(0x0100 /* WM_KEYDOWN */, 0x08 /* VK_BACK */, 0);
-                        host_post_key_message(0x0102 /* WM_CHAR */, 0x08, 0);
                     } else if (ch == '\r' || ch == '\n' || ch == 3) {
+                        host_set_key_state(0x0d, true);
                         host_post_key_message(0x0100 /* WM_KEYDOWN */, 0x0d /* VK_RETURN */, 0);
-                        host_post_key_message(0x0102 /* WM_CHAR */, 0x0d, 0);
                     } else if (ch == 0x1b) {
+                        host_set_key_state(0x1b, true);
                         host_post_key_message(0x0100 /* WM_KEYDOWN */, 0x1b /* VK_ESCAPE */, 0);
-                        host_post_key_message(0x0102 /* WM_CHAR */, 0x1b, 0);
-                    } else if (ch >= 32 && ch <= 126) {
+                    } else if (ch == ' ') {
+                        host_set_key_state(0x20, true);
+                        host_post_key_message(0x0100 /* WM_KEYDOWN */, 0x20 /* VK_SPACE */, 0);
+                    } else if ((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
+                        bool is_upper = (ch >= 'A' && ch <= 'Z');
+                        host_set_key_state(0x10 /* VK_SHIFT */,
+                                           is_upper || (([ev modifierFlags] & NSEventModifierFlagShift) != 0));
                         uint32_t vk = (ch >= 'a' && ch <= 'z') ? (uint32_t)(ch - 32) : (uint32_t)ch;
+                        host_set_key_state((int)vk, true);
                         host_post_key_message(0x0100 /* WM_KEYDOWN */, vk, 0);
+                    } else if (ch >= 33 && ch <= 126) {
+                        // Punctuation/symbols not synthesized by u_TranslateMessage: post WM_CHAR directly.
                         host_post_key_message(0x0102 /* WM_CHAR */, (uint32_t)ch, 0);
                     }
                 }
@@ -379,13 +399,17 @@ void mac_window_pump(bool is_static_draw) {
                 if ([chars length] > 0) {
                     unichar ch = [chars characterAtIndex:0];
                     if (ch == 0x7f || ch == 0x08) {
+                        host_set_key_state(0x08, false);
                         host_post_key_message(0x0101 /* WM_KEYUP */, 0x08, 0);
                     } else if (ch == '\r' || ch == '\n' || ch == 3) {
+                        host_set_key_state(0x0d, false);
                         host_post_key_message(0x0101 /* WM_KEYUP */, 0x0d, 0);
                     } else if (ch == 0x1b) {
+                        host_set_key_state(0x1b, false);
                         host_post_key_message(0x0101 /* WM_KEYUP */, 0x1b, 0);
                     } else if (ch >= 32 && ch <= 126) {
                         uint32_t vk = (ch >= 'a' && ch <= 'z') ? (uint32_t)(ch - 32) : (uint32_t)ch;
+                        host_set_key_state((int)vk, false);
                         host_post_key_message(0x0101 /* WM_KEYUP */, vk, 0);
                     }
                 }
