@@ -22,6 +22,7 @@ final class WizardModel: ObservableObject {
     @Published var statusText: String = ""
     @Published var logLines: [String] = []
     @Published var showLog: Bool = false
+    @Published var copiedLog: Bool = false
     @Published var showLicense: Bool = false
     @Published var isHoveringDrop: Bool = false
     @Published var selectedSourcePath: String = ""
@@ -222,6 +223,16 @@ final class WizardModel: ObservableObject {
                     self.phase = .failure(message: msg)
                 }
             }
+        }
+    }
+
+    func copyLogToClipboard() {
+        let text = logLines.joined(separator: "\n")
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        copiedLog = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+            self?.copiedLog = false
         }
     }
 
@@ -461,20 +472,29 @@ struct WizardView: View {
     }
 
     private var logScrollView: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 2) {
-                ForEach(Array(model.logLines.enumerated()), id: \.offset) { _, line in
-                    Text(line)
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundColor(.white.opacity(0.9))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+        VStack(alignment: .trailing, spacing: 6) {
+            ScrollView {
+                Text(model.logLines.joined(separator: "\n"))
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundColor(.white.opacity(0.92))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                    .padding(6)
             }
-            .padding(6)
+            .frame(height: 100)
+            .background(Color.black.opacity(0.35))
+            .cornerRadius(4)
+
+            Button(action: { model.copyLogToClipboard() }) {
+                HStack(spacing: 4) {
+                    Image(systemName: model.copiedLog ? "checkmark" : "doc.on.doc")
+                    Text(model.copiedLog ? "Copied!" : "Copy Log")
+                }
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(euYellow)
+            }
+            .buttonStyle(.plain)
         }
-        .frame(height: 92)
-        .background(Color.black.opacity(0.35))
-        .cornerRadius(4)
     }
 
     private func statusCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -502,7 +522,7 @@ struct WizardView: View {
                 }
                 .buttonStyle(.plain)
                 .help("https://github.com/eurocondes")
-                Text(" - 2026")
+                Text(" - 2026 (v1.0.4)")
             }
             Text("No original game code or assets by PlayFirst, Inc. are included.")
             Button(action: { model.showLicense = true }) {

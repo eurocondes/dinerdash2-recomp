@@ -105,7 +105,7 @@ def format_mem_inner(expr: str) -> str:
         if t.lower() in REGS:
             parts.append(t.upper())
             continue
-        val = int(t, 16) if t.startswith("0x") or re.match(r"^[0-9a-f]+$", t, re.I) else int(t, 0)
+        val = int(t, 16) if t.startswith(("0x", "0X")) else int(t, 10)
         if sign == "-":
             val = -val
         parts.append(f"-0x{-val:x}" if val < 0 else f"0x{val:x}")
@@ -252,7 +252,7 @@ def export_pe_listings(
                     pass
 
     raw_dis = subprocess.check_output(
-        ["/usr/bin/objdump", "-d", "--x86-asm-syntax=intel", str(pe_path)],
+        ["/usr/bin/objdump", "-d", "--print-imm-hex", "--x86-asm-syntax=intel", str(pe_path)],
         text=True, errors="replace",
     )
     insns = []
@@ -355,7 +355,7 @@ def export_pe_listings(
         for mt in missing_targets:
             sub_dis = subprocess.check_output(
                 [
-                    "/usr/bin/objdump", "-d", "--x86-asm-syntax=intel",
+                    "/usr/bin/objdump", "-d", "--print-imm-hex", "--x86-asm-syntax=intel",
                     f"--start-address=0x{mt:x}", f"--stop-address=0x{min(text_hi, mt + 0x400):x}",
                     str(pe_path),
                 ],
