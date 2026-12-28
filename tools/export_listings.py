@@ -158,12 +158,9 @@ def convert_objdump_line(addr: int, inst_text: str) -> str | None:
         sm = rest.split(None, 1)[0].upper()
         if sm in ("MOVSD", "MOVSW", "MOVSB", "STOSD", "STOSW", "STOSB", "CMPSD", "CMPSW", "CMPSB", "SCASD", "SCASW", "SCASB"):
             return f"{addr:08x}  {sm}.{prefix}"
-    parts = inst_text.split("\t")
+    parts = inst_text.split(None, 1)
     mnem_raw = parts[0].strip().lower()
     ops_raw = parts[1].strip() if len(parts) > 1 else ""
-    if not ops_raw and " " in mnem_raw:
-        sp = mnem_raw.split(None, 1)
-        mnem_raw, ops_raw = sp[0], sp[1]
     mnem = MNEM_MAP.get(mnem_raw, mnem_raw.upper())
     if mnem in ("AAA", "AAS", "DAA", "DAS", "LDS", "LES", "RETF", "LOOPNE", "LOOPE", "FISTTP"):
         return None
@@ -269,7 +266,7 @@ def export_pe_listings(
         if not (text_lo <= va < text_hi):
             continue
         nbytes = len(m.group(2).strip().split())
-        inst = m.group(3).strip()
+        inst = re.sub(r"\s+", " ", m.group(3)).strip()
         addr_to_idx[va] = len(insns)
         insns.append((va, nbytes, inst))
 
@@ -283,14 +280,14 @@ def export_pe_listings(
         if prev_va + prev_sz != va:
             return False
         prev_mnem = prev_inst.split()[0].lower() if prev_inst else ""
-        if prev_mnem == "int3" or prev_inst.startswith("jmp\tdword ptr [0x"):
+        if prev_mnem == "int3" or prev_inst.startswith("jmp dword ptr [0x"):
             return True
         if prev_mnem == "ret" and (allow_unaligned_ret or va % 16 == 0):
             return True
         return False
 
     for va, _nbytes, inst in insns:
-        if inst.startswith("jmp\tdword ptr [0x") and is_after_func_end(va, allow_unaligned_ret=True):
+        if inst.startswith("jmp dword ptr [0x") and is_after_func_end(va, allow_unaligned_ret=True):
             starts.add(va)
 
     for slo, _span, rptr, rsz in raw_secs:
@@ -302,20 +299,20 @@ def export_pe_listings(
                 starts.add(ptr)
 
     for _va, _nbytes, inst in insns:
-        if inst.startswith("call\t0x"):
-            m_t = re.search(r"call\t0x([0-9a-f]+)", inst)
+        if inst.startswith("call 0x"):
+            m_t = re.search(r"call 0x([0-9a-f]+)", inst)
             if m_t:
                 tva = int(m_t.group(1), 16)
                 if text_lo <= tva < text_hi:
                     starts.add(tva)
-        elif inst.startswith("jmp\t0x"):
-            m_t = re.search(r"jmp\t0x([0-9a-f]+)", inst)
+        elif inst.startswith("jmp 0x"):
+            m_t = re.search(r"jmp 0x([0-9a-f]+)", inst)
             if m_t:
                 tva = int(m_t.group(1), 16)
                 if text_lo <= tva < text_hi and is_after_func_end(tva, allow_unaligned_ret=False):
                     starts.add(tva)
         else:
-            m_cb = re.match(r"^(?:push\t0x([0-9a-f]+)|mov\t(?:dword ptr \[[^\]]+\]|e[a-z]{2}),\s*0x([0-9a-f]+))$", inst)
+            m_cb = re.match(r"^(?:push 0x([0-9a-f]+)|mov (?:dword ptr \[[^\]]+\]|e[a-z]{2}),\s*0x([0-9a-f]+))$", inst)
             if m_cb:
                 cva = int(m_cb.group(1) or m_cb.group(2), 16)
                 if text_lo < cva < text_hi and is_after_func_end(cva, allow_unaligned_ret=True):
@@ -323,11 +320,11 @@ def export_pe_listings(
 
     def get_jt_entries(jmp_idx: int, jt_va: int, lo_bound: int, hi_bound: int) -> list[int]:
         prev_inst = insns[jmp_idx - 1][2] if jmp_idx > 0 else ""
-        if prev_inst.startswith("neg\t"):
+        if prev_inst.startswith("neg "):
             indices = list(range(-7, 0))
-        elif prev_inst.startswith("jmp\tdword ptr"):
+        elif prev_inst.startswith("jmp dword ptr"):
             indices = list(range(-4, 0))
-        elif prev_inst.startswith("add\tecx, eax") or prev_inst.startswith("sub\tecx, eax"):
+        elif prev_inst.startswith("add ecx, eax") or prev_inst.startswith("sub ecx, eax"):
             indices = [1, 2, 3]
         else:
             indices = list(range(0, 256))
@@ -343,7 +340,7 @@ def export_pe_listings(
 
     jt_candidates = set(disc_jumps | disc_calls)
     for idx_i, (va, _sz, inst) in enumerate(insns):
-        if inst.startswith("jmp\tdword ptr [") and ("*4" in inst or "4*" in inst):
+        if inst.startswith("jmp dword ptr [") and ("*4" in inst or "4*" in inst):
             m_jt = re.search(r"0x([0-9a-f]+)\]", inst)
             if m_jt:
                 jt_va = int(m_jt.group(1), 16)
@@ -370,15 +367,15 @@ def export_pe_listings(
                     continue
                 va = int(m.group(1), 16)
                 nbytes = len(m.group(2).strip().split())
-                inst = m.group(3).strip()
+                inst = re.sub(r"\s+", " ", m.group(3)).strip()
                 for stale_va in range(max(text_lo, va - 15), va + nbytes):
                     if stale_va in by_va and stale_va != va:
                         old_sz, _ = by_va[stale_va]
                         if stale_va + old_sz > va and stale_va < va + nbytes:
                             del by_va[stale_va]
                 by_va[va] = (nbytes, inst)
-                if inst.startswith("call\t0x"):
-                    m_t = re.search(r"call\t0x([0-9a-f]+)", inst)
+                if inst.startswith("call 0x"):
+                    m_t = re.search(r"call 0x([0-9a-f]+)", inst)
                     if m_t:
                         tva = int(m_t.group(1), 16)
                         if text_lo <= tva < text_hi:
@@ -424,7 +421,7 @@ def export_pe_listings(
                         break
                     block_visited[va] = (sz, conv, inst)
                     mnem_lo = inst.split()[0].lower()
-                    m_br = re.match(r"^([a-z]+)\t0x([0-9a-f]+)", inst)
+                    m_br = re.match(r"^([a-z]+)\s+0x([0-9a-f]+)", inst)
                     if m_br and m_br.group(1) in JCC_MNEMS:
                         tva = int(m_br.group(2), 16)
                         if text_lo <= tva < text_hi and tva in addr_to_idx:
